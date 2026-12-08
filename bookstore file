@@ -1,0 +1,24 @@
+# Page & Co. Bookstore
+
+This project keeps the original Express/MongoDB backend and its existing REST API. The storefront has been redesigned as a separate HTML/CSS/JavaScript frontend.
+
+## Project structure
+- `frontend/` — bookstore website (HTML, CSS, JavaScript)
+- `backend/` — original Express API, MongoDB models, controllers, routes and middleware
+
+## Run in VS Code
+1. Open this `BookStore-Complete` folder in VS Code.
+2. Make sure MongoDB is running locally.
+3. Open a terminal and run:
+   ```bash
+   cd backend
+   npm install
+   ```
+4. Check `backend/.env` and set `MONGO_URI` and `JWT_SECRET` for your machine.
+5. Start the server:
+   ```bash
+   npm run dev
+   ```
+6. Open http://localhost:3000 in your browser. The Express server serves the `frontend/` folder and the `/api` routes from the same origin.
+
+The original backend API logic and database models have been retained. `backend/node_modules` is intentionally not included; `npm install` recreates it.
