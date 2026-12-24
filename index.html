@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page &amp; Co. | Online Bookstore</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <button class="brand" id="brandBtn" type="button"><span class="brand-mark">P</span><span>PAGE <em>&amp; CO.</em></span></button>
+
+            <div class="nav-links">
+                <button class="nav-btn active" data-view="store" id="navStoreBtn" type="button">Store</button>
+                <button class="nav-btn hidden" data-view="orders" id="navOrdersBtn" type="button">My Orders</button>
+                <button class="nav-btn hidden" data-view="admin" id="navAdminBtn" type="button">Admin Panel</button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="cart-btn" id="openCartBtn" type="button">
+                    Cart <span class="badge" id="cartBadge">0</span>
+                </button>
+
+                <div id="guestActions" class="auth-actions">
+                    <button class="btn btn-outline-light btn-sm" id="openLoginBtn" type="button">Login</button>
+                    <button class="btn btn-accent btn-sm" id="openRegisterBtn" type="button">Register</button>
+                </div>
+
+                <div id="userActions" class="auth-actions hidden">
+                    <button class="btn btn-outline-light btn-sm" id="openProfileBtn" type="button">
+                        <span id="navUserName">Account</span>
+                    </button>
+                    <button class="btn btn-danger-soft btn-sm" id="logoutBtn" type="button">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- STORE VIEW -->
+    <main id="appMain">
+    <section id="storeView" class="view">
+        <header class="hero">
+            <div class="hero-inner"><span class="eyebrow">THE ART OF A GOOD READ</span><h1>Stories worth<br><i>staying up for.</i></h1><p>Find your next favourite, one page at a time.</p><a class="hero-link" href="#bookGrid">Explore the collection <span>↓</span></a></div><div class="hero-decoration" aria-hidden="true"><span class="hero-book book-one"></span><span class="hero-book book-two"></span><span class="hero-book book-three"></span><span class="hero-spark">✳</span></div>
+        </header>
+
+        <div class="container">
+            <div class="controls-bar">
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search by book title, author, or category..."
+                >
+                <div class="filter-group">
+                    <select id="categoryFilter" class="select-input">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="sortFilter" class="select-input">
+                        <option value="newest">Newest</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="title">Title: A-Z</option>
+                    </select>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="inStockFilter">
+                        In Stock Only
+                    </label>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div><span class="eyebrow dark">CURATED FOR CURIOUS MINDS</span><h2>Find your next chapter</h2></div>
+                <span class="book-count" id="bookCount">Loading books...</span>
+            </div>
+
+            <div class="book-grid" id="bookGrid"></div>
+
+            <div class="empty-state hidden" id="emptyBooks">
+                No books found matching your filters.
+            </div>
+        </div>
+    </section>
+
+    <!-- MY ORDERS VIEW -->
+    <section id="ordersView" class="view hidden">
+        <div class="container">
+            <div class="section-heading">
+                <h2>My Orders</h2>
+                <button class="btn btn-secondary btn-sm" id="refreshOrdersBtn" type="button">Refresh</button>
+            </div>
+            <div id="myOrdersList" class="orders-list"></div>
+            <div class="empty-state hidden" id="emptyOrders">
+                You haven't placed any orders yet.
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="adminView" class="view hidden">
+        <div class="container">
+            <div class="section-heading">
+                <h2>Admin Dashboard</h2>
+                <div class="admin-tabs">
+                    <button class="tab-btn active" data-admin-tab="books" type="button">Manage Books</button>
+                    <button class="tab-btn" data-admin-tab="orders" type="button">Manage Orders</button>
+                    <button class="tab-btn" data-admin-tab="users" type="button">Users</button>
+                </div>
+            </div>
+
+            <!-- Admin Books Tab -->
+            <div id="adminBooksTab" class="admin-tab-content">
+                <div class="card-panel">
+                    <h3 id="bookFormTitle">Add New Book</h3>
+                    <form id="adminBookForm" class="form-grid">
+                        <input type="hidden" id="editBookId">
+                        <div class="form-field">
+                            <label for="bookTitle">Title *</label>
+                            <input type="text" id="bookTitle" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="bookAuthor">Author *</label>
+                            <input type="text" id="bookAuthor" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="bookPrice">Price ($) *</label>
+                            <input type="number" id="bookPrice" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="bookStock">Stock *</label>
+                            <input type="number" id="bookStock" min="0" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="bookCategory">Category</label>
+                            <input type="text" id="bookCategory" placeholder="Classic, Self-Help, Tech...">
+                        </div>
+                        <div class="form-field">
+                            <label for="bookIsbn">ISBN</label>
+                            <input type="text" id="bookIsbn">
+                        </div>
+                        <div class="form-field form-full">
+                            <label for="bookCover">Cover Image URL</label>
+                            <input type="url" id="bookCover" placeholder="https://covers.openlibrary.org/...">
+                        </div>
+                        <div class="form-field form-full">
+                            <label for="bookDescription">Description</label>
+                            <textarea id="bookDescription" rows="2"></textarea>
+                        </div>
+                        <div class="form-actions form-full">
+                            <button type="submit" class="btn btn-primary" id="saveBookBtn">Add Book</button>
+                            <button type="button" class="btn btn-secondary hidden" id="cancelEditBookBtn">Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-panel">
+                    <h3>All Books</h3>
+                    <div id="adminBooksTable" class="admin-list"></div>
+                </div>
+            </div>
+
+            <!-- Admin Orders Tab -->
+            <div id="adminOrdersTab" class="admin-tab-content hidden">
+                <div class="stats-row" id="adminOrderStats"></div>
+                <div id="adminOrdersList" class="orders-list"></div>
+            </div>
+
+            <!-- Admin Users Tab -->
+            <div id="adminUsersTab" class="admin-tab-content hidden">
+                <div class="card-panel">
+                    <h3>Registered Users</h3>
+                    <div id="adminUsersList" class="admin-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer class="footer">
+        Copyright 2026 My BookStore. All Rights Reserved.
+    </footer>
+
+    <!-- CART DRAWER -->
+    <div id="cartOverlay" class="drawer-overlay hidden"></div>
+    <aside id="cartDrawer" class="drawer hidden" aria-label="Shopping Cart">
+        <div class="drawer-header">
+            <h3>Your Cart</h3>
+            <button class="icon-close" id="closeCartBtn" type="button">&times;</button>
+        </div>
+        <div class="drawer-body">
+            <div id="cartItemsContainer"></div>
+            <div id="cartEmptyMsg" class="empty-state hidden">
+                Your cart is empty.
+            </div>
+        </div>
+        <div class="drawer-footer" id="cartFooter">
+            <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <strong id="cartSubtotal">$0.00</strong>
+            </div>
+            <div class="cart-footer-actions">
+                <button class="btn btn-secondary btn-sm" id="clearCartBtn" type="button">Clear Cart</button>
+                <button class="btn btn-primary" id="openCheckoutBtn" type="button">Proceed to Checkout</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Login</h3>
+                <button class="icon-close" id="closeAuthModalBtn" type="button">&times;</button>
+            </div>
+            <div class="auth-tabs">
+                <button class="tab-btn active" id="loginTabBtn" type="button">Login</button>
+                <button class="tab-btn" id="registerTabBtn" type="button">Register</button>
+            </div>
+
+            <form id="loginForm" class="modal-form">
+                <div class="form-field">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-field">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+                <div class="demo-fill">
+                    <span>Quick Demo:</span>
+                    <button type="button" class="link-btn" id="fillUserDemoBtn">User</button>
+                    <button type="button" class="link-btn" id="fillAdminDemoBtn">Admin</button>
+                </div>
+            </form>
+
+            <form id="registerForm" class="modal-form hidden">
+                <div class="form-field">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" minlength="2" required>
+                </div>
+                <div class="form-field">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-field">
+                    <label for="regPassword">Password (min 6 chars)</label>
+                    <input type="password" id="regPassword" minlength="6" required>
+                </div>
+                <div class="form-field">
+                    <label for="regPhone">Phone (optional)</label>
+                    <input type="text" id="regPhone">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Checkout</h3>
+                <button class="icon-close" id="closeCheckoutBtn" type="button">&times;</button>
+            </div>
+            <form id="checkoutForm" class="modal-form">
+                <div class="form-field">
+                    <label for="shipFullName">Full Name *</label>
+                    <input type="text" id="shipFullName" required>
+                </div>
+                <div class="form-field">
+                    <label for="shipPhone">Phone *</label>
+                    <input type="text" id="shipPhone" required>
+                </div>
+                <div class="form-field">
+                    <label for="shipAddress">Shipping Address *</label>
+                    <input type="text" id="shipAddress" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="shipCity">City *</label>
+                        <input type="text" id="shipCity" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="shipPostal">Postal Code</label>
+                        <input type="text" id="shipPostal">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" class="select-input">
+                        <option value="COD">Cash on Delivery (COD)</option>
+                        <option value="ONLINE">Online Payment</option>
+                    </select>
+                </div>
+                <div class="checkout-total">
+                    <span>Order Total:</span>
+                    <strong id="checkoutTotal">$0.00</strong>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>My Profile</h3>
+                <button class="icon-close" id="closeProfileBtn" type="button">&times;</button>
+            </div>
+            <form id="profileForm" class="modal-form">
+                <div class="form-field">
+                    <label for="profName">Name</label>
+                    <input type="text" id="profName" required>
+                </div>
+                <div class="form-field">
+                    <label for="profEmail">Email</label>
+                    <input type="email" id="profEmail" disabled>
+                </div>
+                <div class="form-field">
+                    <label for="profPhone">Phone</label>
+                    <input type="text" id="profPhone">
+                </div>
+                <div class="form-field">
+                    <label for="profAddress">Address</label>
+                    <input type="text" id="profAddress">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Profile</button>
+            </form>
+
+            <hr class="divider">
+
+            <form id="passwordForm" class="modal-form">
+                <h4>Change Password</h4>
+                <div class="form-field">
+                    <label for="currPassword">Current Password</label>
+                    <input type="password" id="currPassword" required>
+                </div>
+                <div class="form-field">
+                    <label for="newPassword">New Password (min 6 chars)</label>
+                    <input type="password" id="newPassword" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-block">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BOOK DETAIL MODAL -->
+    <div id="bookModal" class="modal hidden">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h3 id="detailTitle">Book Details</h3>
+                <button class="icon-close" id="closeBookModalBtn" type="button">&times;</button>
+            </div>
+            <div class="book-detail-body" id="bookDetailBody"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
